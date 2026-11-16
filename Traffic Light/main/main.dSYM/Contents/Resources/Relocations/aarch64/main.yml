@@ -1,0 +1,5 @@
+---
+triple:          'arm64-apple-darwin'
+binary-path:     '/Users/elisachen/Documents/GitHub/ESP32/Traffic Light/main/main'
+relocations:     []
+...
