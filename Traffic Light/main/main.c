@@ -6,9 +6,9 @@
 #include "esp_log.h"
 
 // Define the GPIO pin for the LED (GPIO 2 is common for onboard LEDs)
-#define RED_GPIO GPIO_NUM_32
-#define YELLOW_GPIO GPIO_NUM_25
-#define GREEN_GPIO GPIO_NUM_14
+#define RED_GPIO GPIO_NUM_4
+#define YELLOW_GPIO GPIO_NUM_0
+#define GREEN_GPIO GPIO_NUM_2
 
 // Define the time the LED is on for
 #define ON_PERIOD_MS 5000
@@ -76,6 +76,12 @@ void app_main(void)
             ESP_LOGE(TAG, "Invalid light state");
             break;
         }
+
+        // Set the GPIO levels for the LEDs
+        gpio_set_level(RED_GPIO, red_level);
+        gpio_set_level(YELLOW_GPIO, yellow_level);
+        gpio_set_level(GREEN_GPIO, green_level);
+
         vTaskDelay(pdMS_TO_TICKS(ON_PERIOD_MS)); // Wait for the defined period
     }
 }
