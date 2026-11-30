@@ -5,20 +5,33 @@
 #include "sdkconfig.h"
 #include "esp_log.h"
 
-// Define the GPIO pin for the LED (GPIO 2 is common for onboard LEDs)
 #define ONBOARD_LED_GPIO GPIO_NUM_2
 
-#define RED_GPIO GPIO_NUM_25
-#define YELLOW_GPIO GPIO_NUM_26
-#define GREEN_GPIO GPIO_NUM_27
+struct traffic_light
+{
+    int red_gpio;
+    int yellow_gpio;
+    int green_gpio;
+};
 
-// Define the time the LED is on for
-#define ON_PERIOD_MS 5000
+struct traffic_light one = {
+    .red_gpio = GPIO_NUM_27,
+    .yellow_gpio = GPIO_NUM_14,
+    .green_gpio = GPIO_NUM_12};
+
+struct traffic_light two = {
+    .red_gpio = GPIO_NUM_32,
+    .yellow_gpio = GPIO_NUM_33,
+    .green_gpio = GPIO_NUM_25};
+
+#define YELLOW_PERIOD_MS 2000
+#define GREEN_PERIOD_MS 4000
+
+#define WAIT_PERIOD_MS 1500
+
 #define ONBOARD_LED_PERIOD_MS 1000
 
-static const char *TAG = "traffic light";
-
-void onboard_led_task(void *arg) // needs to include *arg to match the TaskFunction_t signature
+void onboard_led_task(void *arg)
 {
     while (1)
     {
@@ -29,82 +42,68 @@ void onboard_led_task(void *arg) // needs to include *arg to match the TaskFunct
     }
 }
 
+static void set_traffic_light(struct traffic_light *light, int red, int yellow, int green)
+{
+    gpio_set_level(light->red_gpio, red);
+    gpio_set_level(light->yellow_gpio, yellow);
+    gpio_set_level(light->green_gpio, green);
+}
+
+static void traffic_controller_task(void *arg)
+{
+    (void)arg;
+
+    while (1)
+    {
+        set_traffic_light(&one, 1, 0, 0);
+        set_traffic_light(&two, 1, 0, 0);
+        vTaskDelay(pdMS_TO_TICKS(WAIT_PERIOD_MS));
+
+        set_traffic_light(&one, 0, 0, 1);
+        set_traffic_light(&two, 1, 0, 0);
+        vTaskDelay(pdMS_TO_TICKS(GREEN_PERIOD_MS));
+
+        set_traffic_light(&one, 0, 1, 0);
+        set_traffic_light(&two, 1, 0, 0);
+        vTaskDelay(pdMS_TO_TICKS(YELLOW_PERIOD_MS));
+
+        set_traffic_light(&one, 1, 0, 0);
+        set_traffic_light(&two, 1, 0, 0);
+        vTaskDelay(pdMS_TO_TICKS(WAIT_PERIOD_MS));
+
+        set_traffic_light(&one, 1, 0, 0);
+        set_traffic_light(&two, 0, 0, 1);
+        vTaskDelay(pdMS_TO_TICKS(GREEN_PERIOD_MS));
+
+        set_traffic_light(&one, 1, 0, 0);
+        set_traffic_light(&two, 0, 1, 0);
+        vTaskDelay(pdMS_TO_TICKS(YELLOW_PERIOD_MS));
+    }
+}
+
+void init_traffic_light(void *arg)
+{
+    struct traffic_light *light = (struct traffic_light *)arg;
+
+    gpio_reset_pin(light->red_gpio);
+    gpio_reset_pin(light->yellow_gpio);
+    gpio_reset_pin(light->green_gpio);
+
+    gpio_set_direction(light->red_gpio, GPIO_MODE_OUTPUT);
+    gpio_set_direction(light->yellow_gpio, GPIO_MODE_OUTPUT);
+    gpio_set_direction(light->green_gpio, GPIO_MODE_OUTPUT);
+}
+
 void app_main(void)
 {
-    // Configuring the GPIO Pins
-    // Clears previous configurations of the pin
+    init_traffic_light(&one);
+    init_traffic_light(&two);
+    set_traffic_light(&one, 1, 0, 0);
+    set_traffic_light(&two, 1, 0, 0);
+
     gpio_reset_pin(ONBOARD_LED_GPIO);
+    gpio_set_direction(ONBOARD_LED_GPIO, GPIO_MODE_OUTPUT);
 
-    gpio_reset_pin(RED_GPIO);
-    gpio_reset_pin(YELLOW_GPIO);
-    gpio_reset_pin(GREEN_GPIO);
-
-    // Configures each pin as an output
-    ESP_ERROR_CHECK(gpio_set_direction(ONBOARD_LED_GPIO, GPIO_MODE_OUTPUT));
-
-    ESP_ERROR_CHECK(gpio_set_direction(RED_GPIO, GPIO_MODE_OUTPUT));
-    ESP_ERROR_CHECK(gpio_set_direction(YELLOW_GPIO, GPIO_MODE_OUTPUT));
-    ESP_ERROR_CHECK(gpio_set_direction(GREEN_GPIO, GPIO_MODE_OUTPUT));
-
-    // Initialize the level of the LEDs
-    uint32_t red_level = 0;
-    uint32_t yellow_level = 0;
-    uint32_t green_level = 0;
-
-    // Initialize which one turns on
-    int current_light = 0; // 0: Red, 1: Yellow, 2: Green
-
-    // heartbeast task for onboard LED
-    xTaskCreate(onboard_led_task, "onboard_led_task", 2048, NULL, 5, NULL); // Create a task for the onboard LED
-
-    // the 2048 is the stack size for the task, 5 is the priority of the task, and NULL is the task handle (not used here)
-
-    while (1) // Ensures the code runs indefinitely
-    {
-        // Log the current light state
-        ESP_LOGI(TAG, "CURRENT: %s",
-                 (current_light == 0)   ? "RED"
-                 : (current_light == 1) ? "YELLOW"
-                 : (current_light == 2) ? "GREEN"
-                                        : "UNKNOWN");
-
-        // Set the GPIO levels based on the current light state
-        switch (current_light)
-        {
-        case 0: // Red light
-            red_level = 1;
-            yellow_level = 0;
-            green_level = 0;
-            current_light = 1;
-            break;
-
-        case 1: // Green light
-            red_level = 0;
-            yellow_level = 0;
-            green_level = 1;
-            current_light = 2;
-            break;
-
-        case 2: // Yellow light
-            red_level = 0;
-            yellow_level = 1;
-            green_level = 0;
-            current_light = 0;
-            break;
-
-        default:
-            red_level = 0;
-            yellow_level = 0;
-            green_level = 0;
-            ESP_LOGE(TAG, "Invalid light state");
-            break;
-        }
-
-        // Set the GPIO levels for the LEDs
-        gpio_set_level(RED_GPIO, red_level);
-        gpio_set_level(YELLOW_GPIO, yellow_level);
-        gpio_set_level(GREEN_GPIO, green_level);
-
-        vTaskDelay(pdMS_TO_TICKS(ON_PERIOD_MS)); // Wait for the defined period
-    }
+    xTaskCreate(traffic_controller_task, "traffic_controller_task", 2048, NULL, 5, NULL);
+    xTaskCreate(onboard_led_task, "onboard_led_task", 2048, NULL, 5, NULL);
 }
