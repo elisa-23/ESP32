@@ -1,0 +1,16 @@
+menu "Wi-Fi Configuration"
+
+config WIFI_SSID
+    string "Wi-Fi network name (SSID)"
+    default ""
+    help
+        Enter the Wi-Fi network name the ESP32 should join.
+
+config WIFI_PASSWORD
+    string "Wi-Fi password"
+    default ""
+    help
+        Enter the Wi-Fi password. Leave empty only for an open network.
+        These values are stored in the local, git-ignored sdkconfig file.
+
+endmenu

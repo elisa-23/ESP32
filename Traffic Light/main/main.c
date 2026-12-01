@@ -4,22 +4,26 @@
 #include "driver/gpio.h"
 #include "sdkconfig.h"
 #include "esp_log.h"
+#include "wifi.h"
 
 #define ONBOARD_LED_GPIO GPIO_NUM_2
 
 struct traffic_light
 {
+    char *name;
     int red_gpio;
     int yellow_gpio;
     int green_gpio;
 };
 
 struct traffic_light one = {
+    .name = "one",
     .red_gpio = GPIO_NUM_27,
     .yellow_gpio = GPIO_NUM_14,
     .green_gpio = GPIO_NUM_12};
 
 struct traffic_light two = {
+    .name = "two",
     .red_gpio = GPIO_NUM_32,
     .yellow_gpio = GPIO_NUM_33,
     .green_gpio = GPIO_NUM_25};
@@ -30,6 +34,8 @@ struct traffic_light two = {
 #define WAIT_PERIOD_MS 1500
 
 #define ONBOARD_LED_PERIOD_MS 1000
+
+static const char *TAG = "traffic_light";
 
 void onboard_led_task(void *arg)
 {
@@ -55,26 +61,32 @@ static void traffic_controller_task(void *arg)
 
     while (1)
     {
+        ESP_LOGI(TAG, "traffic_controller_task: Setting traffic lights to RED for both lights");
         set_traffic_light(&one, 1, 0, 0);
         set_traffic_light(&two, 1, 0, 0);
         vTaskDelay(pdMS_TO_TICKS(WAIT_PERIOD_MS));
 
+        ESP_LOGI(TAG, "traffic_controller_task: Setting traffic light %s to GREEN and traffic light %s to RED", one.name, two.name);
         set_traffic_light(&one, 0, 0, 1);
         set_traffic_light(&two, 1, 0, 0);
         vTaskDelay(pdMS_TO_TICKS(GREEN_PERIOD_MS));
 
+        ESP_LOGI(TAG, "traffic_controller_task: Setting traffic light %s to YELLOW and traffic light %s to RED", one.name, two.name);
         set_traffic_light(&one, 0, 1, 0);
         set_traffic_light(&two, 1, 0, 0);
         vTaskDelay(pdMS_TO_TICKS(YELLOW_PERIOD_MS));
 
+        ESP_LOGI(TAG, "traffic_controller_task: Setting traffic lights to RED for both lights");
         set_traffic_light(&one, 1, 0, 0);
         set_traffic_light(&two, 1, 0, 0);
         vTaskDelay(pdMS_TO_TICKS(WAIT_PERIOD_MS));
 
+        ESP_LOGI(TAG, "traffic_controller_task: Setting traffic light %s to RED and traffic light %s to GREEN", one.name, two.name);
         set_traffic_light(&one, 1, 0, 0);
         set_traffic_light(&two, 0, 0, 1);
         vTaskDelay(pdMS_TO_TICKS(GREEN_PERIOD_MS));
 
+        ESP_LOGI(TAG, "traffic_controller_task: Setting traffic light %s to RED and traffic light %s to YELLOW", one.name, two.name);
         set_traffic_light(&one, 1, 0, 0);
         set_traffic_light(&two, 0, 1, 0);
         vTaskDelay(pdMS_TO_TICKS(YELLOW_PERIOD_MS));
@@ -96,6 +108,8 @@ void init_traffic_light(void *arg)
 
 void app_main(void)
 {
+    ESP_ERROR_CHECK(wifi_init_sta());
+
     init_traffic_light(&one);
     init_traffic_light(&two);
     set_traffic_light(&one, 1, 0, 0);
