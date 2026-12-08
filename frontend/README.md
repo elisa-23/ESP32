@@ -33,7 +33,7 @@ API responses are normalized to only the device ID, two light values, and update
 - `app/utils/fetch.ts`: centralized Django API fetch and response validation.
 - `app/utils/`: shared formatting and signal-state helpers.
 - `app/types/`: shared TypeScript data types.
-- `app/assets/css/`: Tailwind CSS entry point and design tokens.
+- `app/assets/main.css`: Tailwind CSS entry point.
 - `nuxt.config.ts`: Nuxt, Tailwind, API proxy, and runtime configuration.
 
 There is one page and one shared shell, so no custom `layouts/` directory is needed.
