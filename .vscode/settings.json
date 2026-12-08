@@ -6,5 +6,6 @@
             "packageManager": "ms-python.python:pip"
         }
     ],
-    "cmake.sourceDirectory": "/Users/elisachen/Documents/GitHub/ESP32/Traffic Light"
+    "cmake.sourceDirectory": "/Users/elisachen/Documents/GitHub/ESP32/Traffic Light",
+    "idf.currentSetup": "/Users/elisachen/.espressif/v6.1.1/esp-idf"
 }
