@@ -14,7 +14,7 @@ A read-only Nuxt 4 dashboard built with Vue, TypeScript, and Tailwind CSS for th
 3. In `frontend/`, run `npm install` and then `npm run dev`.
 4. Open the local URL printed by Nuxt (usually http://localhost:3000).
 
-Nuxt proxies `/api/**` requests to Django at `http://127.0.0.1:8000` during development and through a server route in production. Configure `DJANGO_API_TARGET` in `.env` to change the backend origin and `NUXT_PUBLIC_API_URL` to change the API path. The default data endpoint is `/api/device-state/device-state/`. See `.env.example` for defaults.
+During development, Nuxt's Vite dev proxy sends `/api/**` requests to Django at `http://127.0.0.1:8000`. Configure `DJANGO_API_TARGET` in `.env` to change the dev proxy target. No custom Nuxt server route is used. For a deployed frontend, either route `/api/**` to Django with your hosting platform's reverse proxy, or set `NUXT_PUBLIC_BACKEND` to a browser-accessible Django origin and configure Django CORS for that origin. Leave it empty for same-origin development. Set `NUXT_PUBLIC_API_URL` to change the endpoint path; the default is `/api/device-state/device-state/`. See `.env.example` for defaults.
 
 ## Dashboard modes
 
