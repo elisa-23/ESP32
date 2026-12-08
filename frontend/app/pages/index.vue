@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted } from 'vue';
 import DashboardControls from '~/components/DashboardControls.vue';
+import DashboardEmptyState from '~/components/DashboardEmptyState.vue';
 import DashboardFooter from '~/components/DashboardFooter.vue';
 import DashboardHeader from '~/components/DashboardHeader.vue';
 import DashboardNotice from '~/components/DashboardNotice.vue';
@@ -12,15 +13,15 @@ import { formatTimestamp } from '~/utils/time';
 
 const dashboard = useDashboardStore();
 
-onMounted(dashboard.start);
-onUnmounted(dashboard.stop);
+onMounted(() => dashboard.start());
+onUnmounted(() => dashboard.stop());
 </script>
 
 <template>
-    <main class="mx-auto min-h-screen w-full max-w-[1440px] bg-[#f6f7f4] px-[6.1%] font-[family-name:'DM_Sans',sans-serif] text-[#20241f] antialiased max-[760px]:px-[5%]">
+    <main class="mx-auto min-h-screen w-full max-w-360 bg-[#f6f7f4] px-[6.1%] font-['DM_Sans',sans-serif] text-[#20241f] antialiased max-[760px]:px-[5%]">
         <DashboardHeader :connection-state="dashboard.connectionState" :is-demo="dashboard.isDemo" />
 
-        <section class="w-full py-[39px] pb-[18px]" aria-labelledby="overview-title">
+        <section class="w-full py-9.75 pb-4.5" aria-labelledby="overview-title">
             <DashboardControls
                 :mode="dashboard.mode"
                 :selected-id="dashboard.selectedId"
@@ -45,20 +46,22 @@ onUnmounted(dashboard.stop);
                 :message="`${dashboard.error}. Check that Django is running and the API URL is correct.`"
             />
 
-            <div v-if="dashboard.loading" class="flex h-[190px] flex-col items-center justify-center gap-3 rounded-[10px] border border-dashed border-[#dfe4dc] bg-[#fbfcfa] text-[11px] text-[#8b9188]" role="status">
-                <span class="size-[21px] animate-spin rounded-full border-2 border-[#e2e8de] border-t-[#6a9160]" />
+            <div v-if="dashboard.loading" class="flex h-47.5 flex-col items-center justify-center gap-3 rounded-[10px] border border-dashed border-[#dfe4dc] bg-[#fbfcfa] text-[11px] text-[#8b9188]" role="status">
+                <span class="size-5.25 animate-spin rounded-full border-2 border-[#e2e8de] border-t-[#6a9160]" />
                 <span>Connecting to Django and loading device data…</span>
             </div>
-            <div v-else-if="!dashboard.selectedDevice && dashboard.error" class="flex h-[190px] flex-col items-center justify-center gap-3 rounded-[10px] border border-dashed border-[#dfe4dc] bg-[#fbfcfa] text-[11px] text-[#8b9188]">
-                <div class="grid size-[42px] place-items-center rounded-full bg-[#eff3eb] text-[#71866a]"><AppIcon name="wifi-off" :size="23" /></div>
-                <strong class="mt-px font-[family-name:'Manrope',sans-serif] text-[13px] font-semibold text-[#51594f]">Device data unavailable</strong>
-                <span>Reconnect the API to load the latest intersection state.</span>
-            </div>
-            <div v-else-if="!dashboard.selectedDevice" class="flex h-[190px] flex-col items-center justify-center gap-3 rounded-[10px] border border-dashed border-[#dfe4dc] bg-[#fbfcfa] text-[11px] text-[#8b9188]">
-                <div class="grid size-[42px] place-items-center rounded-full bg-[#eff3eb] text-[#71866a]"><AppIcon name="radio" :size="23" /></div>
-                <strong class="mt-px font-[family-name:'Manrope',sans-serif] text-[13px] font-semibold text-[#51594f]">No device data yet</strong>
-                <span>When the ESP32 publishes telemetry, it will appear here.</span>
-            </div>
+            <DashboardEmptyState
+                v-else-if="!dashboard.selectedDevice && dashboard.error"
+                icon="wifi-off"
+                title="Device data unavailable"
+                message="Reconnect the API to load the latest intersection state."
+            />
+            <DashboardEmptyState
+                v-else-if="!dashboard.selectedDevice"
+                icon="radio"
+                title="No device data yet"
+                message="When the ESP32 publishes telemetry, it will appear here."
+            />
             <template v-else>
                 <DeviceStatusBanner
                     :device-id="dashboard.selectedDevice.device_id"
@@ -68,7 +71,7 @@ onUnmounted(dashboard.stop);
                     :is-demo="dashboard.isDemo"
                 />
 
-                <div class="grid grid-cols-2 gap-[13px] max-[760px]:grid-cols-1">
+                <div class="grid grid-cols-2 gap-3.25 max-[760px]:grid-cols-1">
                     <SignalCard title="Light 01" :state="dashboard.state.light1" :is-demo="dashboard.isDemo" />
                     <SignalCard title="Light 02" :state="dashboard.state.light2" :is-demo="dashboard.isDemo" />
                 </div>
@@ -80,8 +83,8 @@ onUnmounted(dashboard.stop);
                 />
             </template>
 
-            <div class="flex items-center gap-2 pt-[17px] px-0.5 text-[10px] text-[#999e96] max-[440px]:gap-[6px] max-[440px]:text-[9px]">
-                <span class="size-[5px] rounded-full bg-[#75ae58] shadow-[0_0_0_3px_#75ae581c]" />
+            <div class="flex items-center gap-2 px-0.5 pt-4.25 text-[10px] text-[#999e96] max-[440px]:gap-1.5 max-[440px]:text-[9px]">
+                <span class="size-1.25 rounded-full bg-[#75ae58] shadow-[0_0_0_3px_#75ae581c]" />
                 {{ dashboard.isDemo ? 'Sample signals cycle automatically' : 'Updates automatically every 3 seconds' }}
                 <span class="text-[#c2c6bf]">·</span>
                 {{ dashboard.isDemo

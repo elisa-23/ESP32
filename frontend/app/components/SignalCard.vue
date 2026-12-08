@@ -44,31 +44,31 @@ const lampClasses = {
 </script>
 
 <template>
-    <article class="min-h-[219px] rounded-[10px] border border-[#e4e7e1] bg-[#fcfdfa] px-[19px] pt-[17px] pb-[13px] max-[760px]:min-h-[205px]">
+    <article class="min-h-54.75 rounded-[10px] border border-[#e4e7e1] bg-[#fcfdfa] px-4.75 pt-4.25 pb-3.25 max-[760px]:min-h-51.25">
         <div class="flex items-start justify-between">
             <div>
-                <span class="mb-[5px] block font-mono text-[8px] tracking-[.11em] text-[#9a9f96]">{{ isDemo ? 'DEMO SIGNAL' : 'SIGNAL GROUP' }}</span>
-                <h3 class="m-0 font-[family-name:'Manrope',sans-serif] text-[15px] font-semibold tracking-tight">{{ title }}</h3>
+                <span class="mb-1.25 block font-mono text-[8px] tracking-[.11em] text-[#9a9f96]">{{ isDemo ? 'DEMO SIGNAL' : 'SIGNAL GROUP' }}</span>
+                <h3 class="m-0 font-['Manrope',sans-serif] text-[15px] font-semibold tracking-tight">{{ title }}</h3>
             </div>
-            <span class="flex items-center gap-[7px] rounded-full px-[9px] py-[6px] font-mono text-[10px] uppercase" :class="pillClasses[activeColor]">
-                <span class="size-[6px] rounded-full" :class="dotClasses[activeColor]" />
+            <span class="flex items-center gap-1.75 rounded-full px-2.25 py-1.5 font-mono text-[10px] uppercase" :class="pillClasses[activeColor]">
+                <span class="size-1.5 rounded-full" :class="dotClasses[activeColor]" />
                 {{ stateLabel }}
             </span>
         </div>
 
-        <div class="flex h-[117px] items-center justify-center gap-[13px] max-[760px]:h-[103px]" :aria-label="`${title}: ${stateLabel}`">
+        <div class="flex h-29.25 items-center justify-center gap-3.25 max-[760px]:h-25.75" role="img" :aria-label="`${title}: ${stateLabel}`">
             <span
                 v-for="color in signalColors"
                 :key="color"
-                class="size-[43px] rounded-full transition-all duration-300"
+                class="size-10.75 rounded-full transition-all duration-300"
                 :class="lampClasses[color][activeColor === color ? 'active' : 'inactive']"
                 aria-hidden="true"
             />
         </div>
 
-        <div class="flex h-[31px] items-end justify-between border-t border-[#eef0ec]">
-            <span class="flex items-center gap-[7px] text-[10px] text-[#80867e]">
-                <span class="size-[6px] shrink-0 rounded-full" :class="dotClasses[activeColor]" />
+        <div class="flex h-7.75 items-end justify-between border-t border-[#eef0ec]">
+            <span class="flex items-center gap-1.75 text-[10px] text-[#80867e]">
+                <span class="size-1.5 shrink-0 rounded-full" :class="dotClasses[activeColor]" />
                 {{ activeColor === 'unknown' ? 'Awaiting signal' : `${activeColor[0]?.toUpperCase()}${activeColor.slice(1)} phase` }}
             </span>
             <span class="font-mono text-[8px] tracking-[.11em] text-[#a1a69e]">{{ isDemo ? 'SIMULATED' : 'ESP32 NODE' }}</span>
