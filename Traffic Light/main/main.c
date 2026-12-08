@@ -4,6 +4,8 @@
 #include "driver/gpio.h"
 #include "sdkconfig.h"
 #include "esp_log.h"
+#include "mqtt.h"
+#include "wifi.h"
 
 #define ONBOARD_LED_GPIO GPIO_NUM_2
 
@@ -57,26 +59,32 @@ static void traffic_controller_task(void *arg)
     {
         set_traffic_light(&one, 1, 0, 0);
         set_traffic_light(&two, 1, 0, 0);
+        mqtt_publish_light_state("RED", "RED");
         vTaskDelay(pdMS_TO_TICKS(WAIT_PERIOD_MS));
 
         set_traffic_light(&one, 0, 0, 1);
         set_traffic_light(&two, 1, 0, 0);
+        mqtt_publish_light_state("GREEN", "RED");
         vTaskDelay(pdMS_TO_TICKS(GREEN_PERIOD_MS));
 
         set_traffic_light(&one, 0, 1, 0);
         set_traffic_light(&two, 1, 0, 0);
+        mqtt_publish_light_state("YELLOW", "RED");
         vTaskDelay(pdMS_TO_TICKS(YELLOW_PERIOD_MS));
 
         set_traffic_light(&one, 1, 0, 0);
         set_traffic_light(&two, 1, 0, 0);
+        mqtt_publish_light_state("RED", "RED");
         vTaskDelay(pdMS_TO_TICKS(WAIT_PERIOD_MS));
 
         set_traffic_light(&one, 1, 0, 0);
         set_traffic_light(&two, 0, 0, 1);
+        mqtt_publish_light_state("RED", "GREEN");
         vTaskDelay(pdMS_TO_TICKS(GREEN_PERIOD_MS));
 
         set_traffic_light(&one, 1, 0, 0);
         set_traffic_light(&two, 0, 1, 0);
+        mqtt_publish_light_state("RED", "YELLOW");
         vTaskDelay(pdMS_TO_TICKS(YELLOW_PERIOD_MS));
     }
 }
@@ -106,4 +114,7 @@ void app_main(void)
 
     xTaskCreate(traffic_controller_task, "traffic_controller_task", 2048, NULL, 5, NULL);
     xTaskCreate(onboard_led_task, "onboard_led_task", 2048, NULL, 5, NULL);
+
+    wifi_init_sta();
+    mqtt_start();
 }
