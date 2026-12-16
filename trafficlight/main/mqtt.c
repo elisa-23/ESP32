@@ -9,9 +9,9 @@
 #include <stdio.h>
 #include <string.h>
 
-#define BROKER_URI "mqtt://100.101.74.141:1883" // CHANGE to your computer's IP
+#define BROKER_URI "mqtt://100.101.73.110:1883" // Broker address
 // mqtt://       = the protocol to speak
-// 192.168.1.50  = where the broker lives (your computer's IP, not "localhost")
+// 100.101.73.110 = where the broker lives (your computer's IP, not "localhost")
 // 1883          = the port, MQTT's usual door number
 #define TOPIC "traffic" // the channel name the message is sent to
 
